@@ -23,13 +23,11 @@ encodé dans le fichier (pas de backend, pas de dépendance externe) ; toute
 
 ## Licence
 
-Ce contenu est distribué sous licence **Creative Commons
-Attribution — Pas d'Utilisation Commerciale — Partage dans les Mêmes
-Conditions 4.0 International (CC BY-NC-SA 4.0)**.
-
-En résumé : libre de réutiliser et d'adapter à condition de créditer
-l'auteure, de ne pas en faire un usage commercial, et de repartager toute
-adaptation sous la même licence. Détails dans [LICENSE](LICENSE).
+Tous droits réservés. Aucune réutilisation, modification ou usage commercial
+n'est autorisé sans accord écrit de l'auteure. Détails dans [LICENSE](LICENSE).
+Modèle de diffusion pas encore arrêté (accès payant, licence à des
+organisations, ou vitrine gratuite) ; cette mention restrictive garde les
+options ouvertes.
 
 ## Auteure
 

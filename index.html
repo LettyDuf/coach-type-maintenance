@@ -264,6 +264,37 @@
     line-height: 1.55;
   }
 
+  .urgency-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+  }
+  .urgency-card {
+    background: #fffdf8;
+    border: 1px solid rgba(0,0,0,0.08);
+    border-left: 6px solid var(--card-color, var(--ink));
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .urgency-card h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    margin: 0 0 6px;
+    color: var(--ink);
+    font-size: 1.05rem;
+  }
+  .urgency-card p {
+    margin: 4px 0 0;
+    font-size: 0.88rem;
+    color: var(--ink);
+  }
+  .urgency-card .urgency-example {
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-top: 4px;
+  }
+
   .initiative-breakdown {
     margin-top: 24px;
     padding: 16px 20px;
@@ -491,14 +522,39 @@
     font-weight: 600;
   }
 
-  .subtype-caption {
-    font-family: var(--font-body);
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--ink-soft);
-    margin: 14px 0 0;
+  .urgency-picker {
+    margin-top: 18px;
+    text-align: center;
   }
+  .urgency-picker-label {
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    margin: 0 0 10px;
+  }
+  .urgency-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .urgency-btn {
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+    border: 1px solid var(--urgency-color, var(--ink));
+    color: var(--urgency-color, var(--ink));
+    background: transparent;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .urgency-btn:hover { background: var(--urgency-color, var(--ink)); color: #fdfaf3; }
+  .urgency-btn.selected { background: var(--urgency-color, var(--ink)); color: #fdfaf3; }
+  .urgency-btn:focus-visible { outline: 2px solid var(--gold-dark); outline-offset: 2px; }
 
   .verdict-detail {
     max-width: 560px;
@@ -673,6 +729,7 @@
     .stat-row { grid-template-columns: 110px 1fr 34px; }
     .memo-grid { grid-template-columns: 1fr; }
     .choice-grid { grid-template-columns: 1fr; }
+    .urgency-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -699,20 +756,24 @@
     <p class="memo-intro">Chaque fiche porte un aide-mémoire fondé sur une analogie d'entretien automobile — un raccourci mnémotechnique facultatif, pas une explication de fond. La question clé et l'exemple suffisent à classer un récit sans lui.</p>
     <div class="memo-grid" id="memo-grid"></div>
     <div class="flow-note">
-      <strong>Ordre de la grille de décision :</strong> le système était-il déjà en production ? → se comporte-t-il comme prévu ? → un facteur externe impose-t-il le changement (si oui : échéance urgente ou planifiée) ? → le changement est-il demandé par le métier ? Sinon → préventif.
+      <strong>Ordre de la grille de décision :</strong> le système était-il déjà en production ? → se comporte-t-il comme prévu ? → un facteur externe impose-t-il le changement ? → le changement est-il demandé par le métier ? Sinon → préventif.
       Les incidents purement d'infrastructure, sans changement de code, restent hors de cette taxonomie — voir l'onglet Diagnostic pour les indices de zones grises. Le champ « Initiative » du Diagnostic regroupe les tickets d'une même migration sans changer la façon dont chacun est classé.
     </div>
     <div class="complex-cases">
-      <h3>Trois nuances à connaître avant de classer une équipe Dev</h3>
+      <h3>Type et urgence sont deux axes séparés — ne pas les confondre</h3>
       <dl>
+        <dt>Le type répond à « pourquoi », l'urgence répond à « pour quand »</dt>
+        <dd>Les 4 types ci-dessus classent la raison du changement. L'urgence (voir l'échelle ci-dessous) mesure séparément le délai — et s'applique aux 4 types, pas seulement à l'adaptative : une corrective peut être Critique (paiement en panne) ou Basse (coquetterie visuelle) ; une préventive peut être Élevée (faille latente presque exploitable) ou Basse (nettoyage de confort).</dd>
         <dt>CVE ou faille de sécurité</dt>
-        <dd>Déjà exploitée, ou à l'origine d'un incident constaté → corrective. Pas encore exploitée, mais une échéance externe non négociable impose une date de correction → adaptative. Corrigée par hygiène, sans menace ni échéance identifiée → préventive.</dd>
+        <dd>Déjà exploitée, ou à l'origine d'un incident constaté → corrective, urgence Critique. Pas encore exploitée mais échéance externe non négociable → adaptative, urgence Élevée ou Normale selon le délai. Corrigée par hygiène, sans menace ni échéance → préventive, urgence Basse.</dd>
         <dt>Migration majeure d'un outil (ex. Camunda 7 vers 8)</dt>
         <dd>Une migration n'est pas un seul type : chaque ticket qui la compose se classe selon sa propre raison d'être, pas selon le nom du projet. Une fin de support qui force la main → adaptative. De nouvelles capacités demandées sans contrainte de fin de vie → perfective. Utilisez le champ « Initiative » pour en présenter la répartition globale sans sacrifier la rigueur du classement ticket par ticket.</dd>
         <dt>Plusieurs facteurs coexistent sur un même ticket</dt>
         <dd>La contrainte externe prime toujours sur l'amélioration désirée. Demandez-vous : si la contrainte n'existait pas, ferait-on ce travail maintenant ? Si non, c'est adaptative — même si le résultat apporte aussi de la valeur au passage.</dd>
       </dl>
     </div>
+    <p class="memo-intro" style="margin-top:24px;">Échelle d'urgence — indépendante du type, applicable aux 4 catégories ci-dessus.</p>
+    <div class="urgency-grid" id="urgency-grid"></div>
   </section>
 
   <!-- ============ ONGLET 2 : DIAGNOSTIC ============ -->
@@ -825,16 +886,9 @@
       {
         id: "q2",
         text: "Ce changement est-il imposé par un facteur externe : dépréciation, réglementation ou fournisseur tiers ?",
-        onYes: "q2b",
+        onYes: { verdict: "ADAPTATIVE", detail: "Le changement n'est pas un choix de l'équipe — il est imposé par l'environnement externe. Précisez l'urgence ci-dessous : une échéance lointaine ne se traite pas comme une échéance immédiate." },
         onNo: "q3",
         relatedTypes: ["ADAPTATIVE"]
-      },
-      {
-        id: "q2b",
-        text: "Cette contrainte est-elle urgente, avec une échéance courte et non négociable (faille exploitée, obligation réglementaire imminente) ?",
-        onYes: { verdict: "ADAPTATIVE", subtype: "URGENTE", detail: "Le changement n'est pas un choix de l'équipe — il est imposé par l'environnement externe, avec une échéance courte qui laisse peu de marge de planification." },
-        onNo: { verdict: "ADAPTATIVE", subtype: "PLANIFIEE", detail: "Le changement n'est pas un choix de l'équipe — il est imposé par l'environnement externe, mais l'échéance est prévisible et peut s'intégrer dans une feuille de route." },
-        relatedTypes: []
       },
       {
         id: "q3",
@@ -845,17 +899,22 @@
       }
     ];
 
-    const SUBTYPE_LABELS = {
-      URGENTE: "Urgente — échéance courte et non négociable",
-      PLANIFIEE: "Planifiée — fin de vie ou dépréciation prévisible"
-    };
+    // Échelle d'urgence — un axe indépendant du type, applicable aux 4 catégories.
+    // Une corrective, une perfective ou une préventive peuvent chacune être critiques ou basses ;
+    // ce n'est pas réservé à l'adaptative.
+    const URGENCY_LEVELS = [
+      { id: "CRITIQUE", label: "Critique", color: "#8b2e2e", definition: "Impact immédiat ou risque majeur imminent.", example: "Service indisponible, faille activement exploitée." },
+      { id: "ELEVEE", label: "Élevée", color: "#b8621f", definition: "Risque important à court terme.", example: "Certificat qui expire bientôt, capacité presque saturée." },
+      { id: "NORMALE", label: "Normale", color: "#a68a4a", definition: "Travail important mais planifiable.", example: "Fin de support annoncée dans plusieurs mois." },
+      { id: "BASSE", label: "Basse", color: "#8a8578", definition: "Opportunité ou amélioration sans échéance forte.", example: "Optimisation mineure, amélioration ergonomique." }
+    ];
 
     // Indices de zones grises — analyse de mots-clés sur le texte libre, purement informative.
     const GRAY_ZONE_HINTS = [
       { pattern: /refactor|dette technique|nettoyage/i,
         message: "Zone grise « refactoring » : si nécessaire pour livrer une story précise, classez dans le perfective de cette story. Indépendant, sans story associée, classez en préventif." },
       { pattern: /cve|vulnérabilit|faille|librairie|dépendance|version|mise à jour|update/i,
-        message: "Zone grise « CVE / dépendance » : déjà exploitée ou incident constaté → corrective. Échéance externe imposée mais pas encore exploitée → adaptative. Hygiène sans menace ni échéance identifiée → préventive." },
+        message: "Zone grise « CVE / dépendance » : déjà exploitée ou incident constaté → corrective (urgence Critique). Échéance externe imposée mais pas encore exploitée → adaptative (urgence Élevée ou Normale selon le délai). Hygiène sans menace ni échéance identifiée → préventive (urgence Basse)." },
       { pattern: /migration|montée de version|camunda|refonte technologique/i,
         message: "Zone grise « migration majeure » : classez chaque ticket selon sa propre raison d'être, pas selon le nom du projet. Fin de support qui force la main → adaptative. Nouvelles capacités demandées sans contrainte de fin de vie → perfective." },
       { pattern: /incident|panne|infra|serveur down|infrastructure/i,
@@ -878,9 +937,9 @@
     function firstQuestionId() { return QUESTIONS[0].id; }
     function getQuestion(id) { return QUESTIONS.find(q => q.id === id) || null; }
     function getType(id) { return TYPES[id] || null; }
-    function getSubtypeLabel(id) { return SUBTYPE_LABELS[id] || null; }
+    function getUrgency(id) { return URGENCY_LEVELS.find(u => u.id === id) || null; }
 
-    return { TYPES, QUESTIONS, detectHints, nextStep, firstQuestionId, getQuestion, getType, getSubtypeLabel };
+    return { TYPES, QUESTIONS, URGENCY_LEVELS, detectHints, nextStep, firstQuestionId, getQuestion, getType, getUrgency };
   })();
 
   /* =====================================================================
@@ -893,6 +952,7 @@
     return {
       add(entry) { entries.push(entry); },
       list() { return entries.slice(); },
+      updateLast(patch) { if (entries.length) Object.assign(entries[entries.length - 1], patch); },
       clear() { entries = []; }
     };
   }
@@ -904,15 +964,15 @@
   }
 
   function exportCsv(entries) {
-    const header = ["Titre", "Initiative", "Categorie", "Nuance", "Justification", "Horodatage"];
+    const header = ["Titre", "Initiative", "Categorie", "Urgence", "Justification", "Horodatage"];
     const rows = entries.map(e => {
       const t = Domain.getType(e.typeId) || {};
-      const subtypeLabel = e.subtype ? (Domain.getSubtypeLabel(e.subtype) || e.subtype) : "";
+      const u = e.urgency ? Domain.getUrgency(e.urgency) : null;
       return [
         e.title.replace(/"/g, '""'),
         (e.initiative || "").replace(/"/g, '""'),
         t.label || e.typeId,
-        subtypeLabel.replace(/"/g, '""'),
+        (u ? u.label : "").replace(/"/g, '""'),
         (e.justification || "").replace(/"/g, '""'),
         e.timestamp.toLocaleString("fr-CA")
       ];
@@ -934,15 +994,18 @@
   ===================================================================== */
   function createJournalService(journalPort) {
     return {
-      record(ticketTitle, typeId, subtype, initiative, justification) {
+      record(ticketTitle, typeId, initiative, justification) {
         journalPort.add({
           title: ticketTitle && ticketTitle.trim() ? ticketTitle.trim() : "(sans titre)",
           typeId,
-          subtype: subtype || null,
+          urgency: null,
           initiative: initiative && initiative.trim() ? initiative.trim() : null,
           justification: justification || "",
           timestamp: new Date()
         });
+      },
+      tagLastUrgency(urgencyId) {
+        journalPort.updateLast({ urgency: urgencyId });
       },
       history() { return journalPort.list(); },
       clear() { journalPort.clear(); },
@@ -956,7 +1019,12 @@
           if (!initiatives[e.initiative]) initiatives[e.initiative] = {};
           initiatives[e.initiative][e.typeId] = (initiatives[e.initiative][e.typeId] || 0) + 1;
         });
-        return { total: entries.length, counts, initiatives };
+        const urgencyCounts = {};
+        entries.forEach(e => {
+          if (!e.urgency) return;
+          urgencyCounts[e.urgency] = (urgencyCounts[e.urgency] || 0) + 1;
+        });
+        return { total: entries.length, counts, initiatives, urgencyCounts };
       }
     };
   }
@@ -1004,6 +1072,16 @@
           </dl>
         </div>`;
     }).join("");
+  }
+
+  function renderUrgencyGrid() {
+    const grid = document.getElementById("urgency-grid");
+    grid.innerHTML = Domain.URGENCY_LEVELS.map(u => `
+      <div class="urgency-card" style="--card-color:${u.color}">
+        <h4>${u.label}</h4>
+        <p>${escapeHtml(u.definition)}</p>
+        <p class="urgency-example">${escapeHtml(u.example)}</p>
+      </div>`).join("");
   }
 
   // ---------- Onglet Diagnostic (wizard) ----------
@@ -1064,7 +1142,7 @@
       stepCounter++;
       renderQuestion();
     } else {
-      showVerdict(branch.verdict, branch.detail, branch.subtype);
+      showVerdict(branch.verdict, branch.detail);
     }
   }
 
@@ -1083,33 +1161,49 @@
     }
   });
 
-  function showVerdict(verdictId, detail, subtype) {
+  function showVerdict(verdictId, detail) {
     const t = Domain.getType(verdictId);
-    if (verdictId !== "HORS_PERIMETRE") {
-      journalService.record(ticketTitleInput.value, verdictId, subtype, ticketInitiativeInput.value, detail);
+    const isRecorded = verdictId !== "HORS_PERIMETRE";
+    if (isRecorded) {
+      journalService.record(ticketTitleInput.value, verdictId, ticketInitiativeInput.value, detail);
     }
-    const subtypeLabel = subtype ? Domain.getSubtypeLabel(subtype) : null;
+    const urgencyPicker = isRecorded ? `
+      <div class="urgency-picker">
+        <p class="urgency-picker-label">Urgence (facultatif — un clic) :</p>
+        <div class="urgency-buttons">
+          ${Domain.URGENCY_LEVELS.map(u => `<button class="urgency-btn" type="button" style="--urgency-color:${u.color}" data-urgency="${u.id}" title="${escapeHtml(u.definition)} Ex. : ${escapeHtml(u.example)}">${u.label}</button>`).join("")}
+        </div>
+      </div>` : "";
     diagBody.innerHTML = `
       <div class="verdict-wrap">
         <div class="stamp" style="--stamp-color:${t.color}">
           <span class="numeral">${t.numeral}</span>
           <span class="label">${t.label}</span>
         </div>
-        ${subtypeLabel ? `<p class="subtype-caption">${escapeHtml(subtypeLabel)}</p>` : ""}
         <div class="verdict-detail" style="--card-color:${t.color}">
           <h4>Justification</h4>
           <p>${escapeHtml(detail)}</p>
         </div>
+        ${urgencyPicker}
         <div style="margin-top:20px;">
           <button class="btn secondary" type="button" id="btn-next-ticket">Classer un autre récit</button>
         </div>
       </div>`;
+    if (isRecorded) {
+      diagBody.querySelectorAll("[data-urgency]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          journalService.tagLastUrgency(btn.dataset.urgency);
+          diagBody.querySelectorAll("[data-urgency]").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+        });
+      });
+    }
     document.getElementById("btn-next-ticket").addEventListener("click", resetDiag);
   }
 
   document.getElementById("btn-not-in-prod").addEventListener("click", () => {
     const branch = Domain.nextStep("q0", false);
-    showVerdict(branch.verdict, branch.detail, branch.subtype);
+    showVerdict(branch.verdict, branch.detail);
   });
 
   function resetDiag() {
@@ -1250,11 +1344,12 @@
     const order = ["CORRECTIVE", "ADAPTATIVE", "PERFECTIVE", "PREVENTIVE"];
     const rows = entries.slice().reverse().map(e => {
       const t = Domain.getType(e.typeId);
-      const subtypeShort = e.subtype === "URGENTE" ? " — Urgente" : e.subtype === "PLANIFIEE" ? " — Planifiée" : "";
+      const u = e.urgency ? Domain.getUrgency(e.urgency) : null;
       return `<tr>
         <td>${escapeHtml(e.title)}</td>
         <td>${e.initiative ? escapeHtml(e.initiative) : "—"}</td>
-        <td><span class="tag" style="--tag-color:${t.color}" title="${escapeHtml(e.justification || '')}">${t.numeral} · ${t.label}${subtypeShort}</span></td>
+        <td><span class="tag" style="--tag-color:${t.color}" title="${escapeHtml(e.justification || '')}">${t.numeral} · ${t.label}</span></td>
+        <td>${u ? `<span class="tag" style="--tag-color:${u.color}">${u.label}</span>` : "—"}</td>
         <td>${e.timestamp.toLocaleString("fr-CA")}</td>
       </tr>`;
     }).join("");
@@ -1284,11 +1379,21 @@
         }).join("")}
       </div>` : "";
 
+    const urgencyKeys = Object.keys(stats.urgencyCounts);
+    const urgencyBlock = urgencyKeys.length ? `
+      <div class="initiative-breakdown">
+        <h4>Répartition par urgence (tous types confondus)</h4>
+        ${Domain.URGENCY_LEVELS.filter(u => stats.urgencyCounts[u.id]).map(u =>
+          `<div class="initiative-row"><strong>${u.label}</strong> — ${stats.urgencyCounts[u.id]} récit(s)</div>`
+        ).join("")}
+      </div>` : "";
+
     body.innerHTML = `
       <div class="stat-bars">${bars}</div>
       ${initiativeBlock}
+      ${urgencyBlock}
       <table class="journal">
-        <thead><tr><th>Titre</th><th>Initiative</th><th>Catégorie</th><th>Horodatage</th></tr></thead>
+        <thead><tr><th>Titre</th><th>Initiative</th><th>Catégorie</th><th>Urgence</th><th>Horodatage</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>`;
   }
@@ -1305,6 +1410,7 @@
 
   // ---------- Démarrage ----------
   renderMemo();
+  renderUrgencyGrid();
   renderQuestion();
   renderTrain();
   selectTab("memo");
