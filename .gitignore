@@ -1,0 +1,5 @@
+# Brouillons d'itération conservés localement, hors dépôt.
+# La version finale est index.html.
+diagnostic-maintenance.html
+diagnostic-maintenance_*.html
+.DS_Store
